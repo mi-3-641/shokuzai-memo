@@ -1,194 +1,36 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>パッと食材メモ（共有版）</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>パッと食材メモ</title>
   <style>
-    :root {
-      --bg: #f6f7f5;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --accent: #0f766e;
-      --accent-soft: #ccfbf1;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .app {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 16px 14px 64px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    h1 { font-size: 1.25rem; margin: 0; }
-    .status-bar {
-      font-size: 0.78rem;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      white-space: nowrap;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .room-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .room-row input {
-      flex: 1 1 180px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-    button {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-    button.voice {
-      width: 100%;
-      padding: 14px;
-      font-size: 1rem;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #99f6e4;
-      font-weight: 700;
-    }
-    button.voice.recording {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-    .voice-hint {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 150px auto;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    @media (max-width: 520px) {
-      .form-grid { grid-template-columns: 1fr; }
-    }
-    .form-grid input {
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.95rem;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .tabs button.active {
-      background: var(--text);
-      color: #fff;
-      border-color: var(--text);
-    }
-    .item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      margin-bottom: 8px;
-    }
-    .item.expired { background: var(--danger-soft); border-color: #fca5a5; }
-    .item.soon { background: var(--warn-soft); border-color: #fcd34d; }
-    .item-name { font-weight: 700; font-size: 1rem; }
-    .item-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-    .actions { display: flex; gap: 6px; flex-shrink: 0; }
-    .empty { text-align: center; color: var(--muted); padding: 24px 8px; font-size: 0.92rem; }
+    body { font-family: sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; }
+    input { flex: 1; padding: 10px; font-size: 16px; }
+    button { padding: 10px 14px; font-size: 16px; }
+    #status { font-size: 14px; margin: 8px 0; color: #333; }
+    #err { color: #b00020; white-space: pre-wrap; font-size: 13px; }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <h1>パッと食材メモ</h1>
-      <div id="syncStatus" class="status-bar">接続中...</div>
-    </header>
-
-    <section class="card">
-      <div class="room-row">
-        <input id="roomInput" type="text" placeholder="共有合言葉（8文字以上）" />
-        <button id="switchRoomBtn" type="button">切替</button>
-        <button id="copyUrlBtn" type="button">共有URLコピー</button>
-      </div>
-      <div class="voice-hint">同じ合言葉のURLを共有すると複数人でリアルタイム同期されます。</div>
-    </section>
-
-    <section class="card">
-      <button id="voiceBtn" class="voice" type="button">マイクで追加（例：「牛乳 12月25日まで」）</button>
-      <div id="voiceStatus" class="voice-hint">未録音</div>
-
-      <form id="manualForm" class="form-grid">
-        <input id="nameInput" type="text" placeholder="品物名（例：納豆）" required />
-        <input id="dateInput" type="date" required />
-        <button class="primary" type="submit">追加</button>
-      </form>
-    </section>
-
-    <div class="tabs">
-      <button id="tabActive" class="active" type="button">冷蔵庫・棚</button>
-      <button id="tabConsumed" type="button">食べ終わった履歴</button>
-    </div>
-
-    <div id="listContainer"></div>
-  </div>
+  <h1>パッと食材メモ</h1>
+  <div id="status">接続確認中...</div>
+  <form id="addForm" class="row">
+    <input id="nameInput" placeholder="食材名（例：牛乳）" required />
+    <input id="expInput" type="date" />
+    <button type="submit">追加</button>
+  </form>
+  <div id="err"></div>
+  <ul id="list"></ul>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
-      onSnapshot, query, orderBy, serverTimestamp
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // ▼ ここを Firebase コンソールでコピーした値に書き換える ▼
-  const firebaseConfig = {
+     const FIREBASE_CONFIG = {
     apiKey: "AIzaSyB8_WH7Yx-eaFR1Krek23ucs-YeNPZuRqY",
     authDomain: "foodmemo-a0230.firebaseapp.com",
     projectId: "foodmemo-a0230",
@@ -196,248 +38,61 @@
     messagingSenderId: "768180711272",
     appId: "1:768180711272:web:3c45a1f7a2894d7c6cf0dd"
   };
-    // ▲ ここまで ▲
 
-    const app = initializeApp(FIREBASE_CONFIG);
-    const db = getFirestore(app);
+    const statusEl = document.getElementById("status");
+    const errEl = document.getElementById("err");
+    const listEl = document.getElementById("list");
+    const formEl = document.getElementById("addForm");
+    const nameEl = document.getElementById("nameInput");
+    const expEl = document.getElementById("expInput");
 
     const params = new URLSearchParams(location.search);
-    const defaultRoom = "home-8f9k2m4x";
-    let roomId = sanitizeRoom(params.get("room") || localStorage.getItem("food_room_id") || defaultRoom);
-    localStorage.setItem("food_room_id", roomId);
+    const roomId = (params.get("room") || "home-8f9k2m4x").trim();
 
-    const roomInput = document.getElementById("roomInput");
-    const syncStatus = document.getElementById("syncStatus");
-    const listContainer = document.getElementById("listContainer");
-    const tabActive = document.getElementById("tabActive");
-    const tabConsumed = document.getElementById("tabConsumed");
-    const voiceBtn = document.getElementById("voiceBtn");
-    const voiceStatus = document.getElementById("voiceStatus");
+    window.addEventListener("error", (e) => {
+      errEl.textContent = "JS Error: " + (e.message || e.type);
+    });
 
-    roomInput.value = roomId;
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      const db = getFirestore(app);
+      const colRef = collection(db, "rooms", roomId, "items");
+      statusEl.textContent = "接続中（room: " + roomId + "）";
 
-    let items = loadCache(roomId);
-    let currentTab = "active";
-    let unsubscribe = null;
+      onSnapshot(query(colRef, orderBy("createdAt", "desc")), (snap) => {
+        listEl.innerHTML = "";
+        snap.forEach((doc) => {
+          const d = doc.data();
+          const li = document.createElement("li");
+          li.textContent = d.name + (d.expiry ? " / " + d.expiry : "");
+          listEl.appendChild(li);
+        });
+      }, (e) => {
+        errEl.textContent = "Read Error: " + e.code + " / " + e.message;
+      });
 
-    function sanitizeRoom(val) {
-      const cleaned = (val || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-      return cleaned.length >= 8 ? cleaned : defaultRoom;
-    }
-
-    function cacheKey(id) {
-      return `food_cache_${id}`;
-    }
-    function loadCache(id) {
-      try { return JSON.parse(localStorage.getItem(cacheKey(id)) || "[]"); }
-      catch { return []; }
-    }
-    function saveCache(id, data) {
-      localStorage.setItem(cacheKey(id), JSON.stringify(data));
-    }
-
-    function todayISO() {
-      const d = new Date();
-      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-    }
-    document.getElementById("dateInput").value = todayISO();
-
-    function subscribeRoom(id) {
-      if (unsubscribe) unsubscribe();
-      items = loadCache(id);
-      render();
-      syncStatus.textContent = "同期中...";
-
-      const q = query(collection(db, "rooms", id, "items"), orderBy("expiresAt", "asc"));
-      unsubscribe = onSnapshot(
-        q,
-        (snap) => {
-          items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-          saveCache(id, items);
-          syncStatus.textContent = `共有中: ${id}`;
-          render();
-        },
-        (err) => {
-          console.error(err);
-          syncStatus.textContent = "同期エラー（ルール/設定を確認）";
+      formEl.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errEl.textContent = "";
+        if (roomId.length < 8) {
+          errEl.textContent = "合言葉は8文字以上にしてください（?room= を確認）";
+          return;
         }
-      );
-    }
-
-    async function addItem(name, expiresAt) {
-      const trimmed = name.trim();
-      if (!trimmed || !expiresAt) return;
-      await addDoc(collection(db, "rooms", roomId, "items"), {
-        name: trimmed,
-        expiresAt,
-        status: "active",
-        updatedAt: serverTimestamp()
-      });
-    }
-
-    async function setStatus(id, status) {
-      await updateDoc(doc(db, "rooms", roomId, "items", id), {
-        status,
-        updatedAt: serverTimestamp()
-      });
-    }
-
-    async function removeItem(id) {
-      await deleteDoc(doc(db, "rooms", roomId, "items", id));
-    }
-
-    function daysDiff(isoDate) {
-      const t = new Date(todayISO() + "T00:00:00");
-      const e = new Date(isoDate + "T00:00:00");
-      return Math.round((e - t) / 86400000);
-    }
-
-    function render() {
-      const filtered = items.filter((it) => (it.status || "active") === currentTab);
-      if (filtered.length === 0) {
-        listContainer.innerHTML = `<div class="empty">${currentTab === "active" ? "登録されている食材はありません。" : "履歴はありません。"}</div>`;
-        return;
-      }
-
-      listContainer.innerHTML = filtered.map((it) => {
-        const diff = daysDiff(it.expiresAt || todayISO());
-        let cls = "";
-        let label = `あと${diff}日`;
-        if (diff < 0) { cls = "expired"; label = `期限切れ（${Math.abs(diff)}日）`; }
-        else if (diff === 0) { cls = "soon"; label = "今日まで"; }
-        else if (diff <= 2) { cls = "soon"; label = `あと${diff}日`; }
-
-        const actionButtons = currentTab === "active"
-          ? `<button type="button" data-action="consume" data-id="${it.id}">食べ終わった</button>`
-          : `<button type="button" data-action="restore" data-id="${it.id}">戻す</button>
-             <button type="button" data-action="delete" data-id="${it.id}">削除</button>`;
-
-        return `
-          <div class="item ${currentTab === "active" ? cls : ""}">
-            <div>
-              <div class="item-name">${escapeHtml(it.name)}</div>
-              <div class="item-meta">賞味期限: ${escapeHtml(it.expiresAt)}（${label}）</div>
-            </div>
-            <div class="actions">${actionButtons}</div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    listContainer.addEventListener("click", async (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-      const { action, id } = btn.dataset;
-      if (action === "consume") await setStatus(id, "consumed");
-      if (action === "restore") await setStatus(id, "active");
-      if (action === "delete") await removeItem(id);
-    });
-
-    document.getElementById("manualForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const nameEl = document.getElementById("nameInput");
-      const dateEl = document.getElementById("dateInput");
-      await addItem(nameEl.value, dateEl.value);
-      nameEl.value = "";
-    });
-
-    tabActive.addEventListener("click", () => {
-      currentTab = "active";
-      tabActive.classList.add("active");
-      tabConsumed.classList.remove("active");
-      render();
-    });
-    tabConsumed.addEventListener("click", () => {
-      currentTab = "consumed";
-      tabConsumed.classList.add("active");
-      tabActive.classList.remove("active");
-      render();
-    });
-
-    document.getElementById("switchRoomBtn").addEventListener("click", () => {
-      const next = sanitizeRoom(roomInput.value);
-      if (next !== roomInput.value.trim()) {
-        voiceStatus.textContent = "合言葉は英数字・_-で8文字以上にしてください（既定値へ戻しました）。";
-      }
-      roomId = next;
-      roomInput.value = roomId;
-      localStorage.setItem("food_room_id", roomId);
-      const url = new URL(location.href);
-      url.searchParams.set("room", roomId);
-      history.replaceState(null, "", url.toString());
-      subscribeRoom(roomId);
-    });
-
-    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
-      const url = new URL(location.href);
-      url.searchParams.set("room", roomId);
-      await navigator.clipboard.writeText(url.toString());
-      voiceStatus.textContent = "共有URLをコピーしました。";
-    });
-
-    // 簡易日本語日付解析
-    function parseVoiceInput(text) {
-      const now = new Date();
-      let target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      let matched = false;
-
-      if (/あさって/.test(text)) { target.setDate(target.getDate() + 2); matched = true; }
-      else if (/明日/.test(text)) { target.setDate(target.getDate() + 1); matched = true; }
-      else if (/今日/.test(text)) { matched = true; }
-
-      const md = text.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
-      if (md) {
-        const m = Number(md[1]) - 1;
-        const d = Number(md[2]);
-        target = new Date(now.getFullYear(), m, d);
-        if (target < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30)) {
-          target.setFullYear(now.getFullYear() + 1);
+        try {
+          await addDoc(colRef, {
+            name: nameEl.value.trim(),
+            expiry: expEl.value || "",
+            createdAt: serverTimestamp()
+          });
+          nameEl.value = "";
+        } catch (err) {
+          errEl.textContent = "Write Error: " + (err.code || "") + " / " + err.message;
         }
-        matched = true;
-      }
-
-      const name = text
-        .replace(/(\d{1,2})\s*月\s*(\d{1,2})\s*日まで?/g, "")
-        .replace(/(今日|明日|あさって)(まで)?/g, "")
-        .trim() || text.trim();
-
-      const iso = new Date(target.getTime() - target.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      return { name, expiresAt: matched ? iso : todayISO() };
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      voiceBtn.disabled = true;
-      voiceStatus.textContent = "このブラウザは音声認識に未対応です（手動入力をご利用ください）。";
-    } else {
-      const rec = new SpeechRecognition();
-      rec.lang = "ja-JP";
-      voiceBtn.addEventListener("click", () => {
-        voiceBtn.classList.add("recording");
-        voiceStatus.textContent = "聞き取り中...";
-        rec.start();
       });
-      rec.onresult = async (ev) => {
-        const transcript = ev.results[0][0].transcript;
-        const { name, expiresAt } = parseVoiceInput(transcript);
-        voiceStatus.textContent = `認識:「${transcript}」→ ${name}（${expiresAt}）`;
-        await addItem(name, expiresAt);
-      };
-      rec.onerror = (ev) => {
-        voiceStatus.textContent = `音声エラー: ${ev.error}`;
-      };
-      rec.onend = () => {
-        voiceBtn.classList.remove("recording");
-      };
+    } catch (e) {
+      statusEl.textContent = "初期化エラー";
+      errEl.textContent = e.message;
     }
-
-    subscribeRoom(roomId);
   </script>
 </body>
 </html>
