@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>パッと食材メモ</title>
+  <title>賞味期限管理</title>
   <style>
     body { margin: 0; background: #f6f7f5; color: #1f2933; font-family: sans-serif; }
     .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
@@ -157,21 +157,50 @@
       catch { $("copyMsg").textContent = url; }
       setTimeout(() => { $("copyMsg").textContent = ""; }, 2500);
     });
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       $("voiceBtn").addEventListener("click", () => {
         $("nameInput").focus();
         $("voiceHint").textContent = "音声ボタン非対応です。キーボードのマイクをお使いください。";
       });
     } else {
-      const rec = new SpeechRec(); rec.lang = "ja-JP"; rec.interimResults = false;
+      const rec = new SpeechRec();
+      rec.lang = "ja-JP";
+      rec.interimResults = false;
+      let isListening = false;
+
+      const resetVoice = () => {
+        isListening = false;
+        $("voiceBtn").textContent = "音声";
+      };
+
       $("voiceBtn").addEventListener("click", () => {
-        try { rec.start(); $("voiceBtn").textContent = "聴取中..."; } catch (e) { showErr("音声起動エラー", e); }
+        if (isListening) {
+          rec.stop();
+          return;
+        }
+        try {
+          isListening = true;
+          $("voiceBtn").textContent = "停止";
+          rec.start();
+        } catch {
+          resetVoice();
+        }
       });
-      rec.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ""; $("nameInput").value = ($("nameInput").value ? $("nameInput").value + " " : "") + t; };
-      rec.onerror = (ev) => { $("voiceHint").textContent = `音声エラー (${ev.error})。キーボードのマイクもお試しください。`; };
-      rec.onend = () => { $("voiceBtn").textContent = "音声"; };
+
+      rec.onresult = (ev) => {
+        const t = ev.results?.[0]?.[0]?.transcript || "";
+        if (t) {
+          $("nameInput").value = ($("nameInput").value ? $("nameInput").value + " " : "") + t;
+        }
+      };
+      rec.onerror = (ev) => {
+        resetVoice();
+        if (ev.error !== "aborted" && ev.error !== "no-speech") {
+          $("voiceHint").textContent = `音声エラー (${ev.error})。キーボードのマイクもお試しください。`;
+        }
+      };
+      rec.onend = resetVoice;
     }
 
     let db;
