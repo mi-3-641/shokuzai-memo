@@ -5,71 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>パッと食材メモ</title>
   <style>
-    :root {
-      --bg: #f6f7f5;
-      --card: #ffffff;
-      --ink: #1f2933;
-      --muted: #5f6c7b;
-      --line: #e2e8e4;
-      --accent: #2f6f5e;
-      --accent-soft: #e7f1ee;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
-    }
+    body { margin: 0; background: #f6f7f5; color: #1f2933; font-family: sans-serif; }
     .wrap { max-width: 680px; margin: 0 auto; padding: 20px 16px 48px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; margin-bottom: 14px;
-    }
+    header, .row, .item, .left { display: flex; align-items: center; gap: 8px; }
+    header { justify-content: space-between; margin-bottom: 12px; }
     h1 { font-size: 20px; margin: 0; }
-    .badge {
-      font-size: 12px; padding: 4px 10px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
-    }
-    .card {
-      background: var(--card); border: 1px solid var(--line);
-      border-radius: 14px; padding: 14px; margin-bottom: 12px;
-    }
-    .room-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); }
-    .room-code { font-family: ui-monospace, SFMono-Regular, monospace; color: var(--ink); }
-    form { display: grid; gap: 10px; }
-    .input-row { display: flex; gap: 8px; }
-    input, select, button {
-      font-size: 15px; border-radius: 10px; border: 1px solid var(--line);
-      padding: 10px 12px; background: #fff; color: var(--ink);
-    }
+    .badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #e7f1ee; color: #2f6f5e; }
+    .card, .item { background: #fff; border: 1px solid #e2e8e4; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    form { display: grid; gap: 8px; }
+    input, button { font-size: 15px; border-radius: 10px; border: 1px solid #cfd8d3; padding: 10px; background: #fff; }
     input[type="text"] { flex: 1; min-width: 0; }
-    .btn-primary {
-      background: var(--accent); color: #fff; border-color: var(--accent);
-      font-weight: 600; cursor: pointer;
-    }
-    .btn-sub { cursor: pointer; background: var(--card); }
-    .btn-active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-    .filters button { font-size: 13px; padding: 6px 12px; }
-    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-    .item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
-    }
-    .item.done .name { text-decoration: line-through; color: var(--muted); }
-    .left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
-    .meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: 12px; }
-    .tag { padding: 2px 8px; border-radius: 999px; background: #eef2f0; color: var(--muted); }
-    .tag.warn { background: var(--warn-bg); color: var(--warn); }
-    .tag.danger { background: var(--danger-bg); color: var(--danger); }
-    .del { color: var(--danger); border-color: #fecaca; padding: 6px 10px; font-size: 13px; cursor: pointer; }
-    #err { color: var(--danger); font-size: 13px; white-space: pre-wrap; margin-top: 8px; }
-    #voiceHint { font-size: 12px; color: var(--muted); }
+    .primary { background: #2f6f5e; color: #fff; border-color: #2f6f5e; font-weight: 600; }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .filters button { font-size: 13px; padding: 6px 10px; }
+    .active { background: #e7f1ee; border-color: #2f6f5e; color: #2f6f5e; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    .item { justify-content: space-between; }
+    .left { flex: 1; min-width: 0; }
+    .done .name { text-decoration: line-through; color: #6b7280; }
+    .tag { display: inline-block; margin-top: 4px; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #eef2f0; }
+    .warn { background: #fef3c7; color: #b45309; }
+    .danger { background: #fee2e2; color: #b91c1c; }
+    .del { color: #b91c1c; border-color: #fecaca; padding: 6px 10px; font-size: 13px; }
+    #err { color: #b91c1c; font-size: 13px; white-space: pre-wrap; margin-top: 6px; }
+    .hint { font-size: 12px; color: #5f6c7b; }
   </style>
 </head>
 <body>
@@ -79,29 +38,29 @@
       <span id="status" class="badge">接続確認中...</span>
     </header>
 
-    <div class="card room-row">
-      <span>合言葉: <strong id="roomLabel" class="room-code">-</strong></span>
-      <button id="copyUrlBtn" type="button" class="btn-sub">共有URLをコピー</button>
-      <span id="copyMsg"></span>
+    <div class="card row">
+      <span>合言葉: <strong id="roomLabel">-</strong></span>
+      <button id="copyUrlBtn" type="button">URLコピー</button>
+      <span id="copyMsg" class="hint"></span>
     </div>
 
     <div class="card">
       <form id="addForm">
-        <div class="input-row">
-          <input id="nameInput" type="text" placeholder="食材名（例：牛乳、卵）" required />
-          <button id="voiceBtn" type="button" class="btn-sub" aria-label="音声入力">音声</button>
+        <div class="row">
+          <input id="nameInput" type="text" placeholder="食材名（例：牛乳）" required />
+          <button id="voiceBtn" type="button">音声</button>
         </div>
-        <div class="input-row">
-          <input id="expInput" type="date" aria-label="賞味期限" />
-          <button type="submit" class="btn-primary">追加</button>
+        <div class="row">
+          <input id="expInput" type="date" />
+          <button type="submit" class="primary">追加</button>
         </div>
-        <div id="voiceHint">iPhoneのSafariで音声ボタンが反応しない場合は、入力欄をタップしてキーボードのマイクをお使いください。</div>
+        <div id="voiceHint" class="hint">iPhoneのSafariで音声ボタンが動かない場合は、入力欄のキーボード音声入力をお使いください。</div>
       </form>
       <div id="err"></div>
     </div>
 
     <div class="filters">
-      <button type="button" data-filter="all" class="btn-active">すべて</button>
+      <button type="button" data-filter="all" class="active">すべて</button>
       <button type="button" data-filter="active">未完了</button>
       <button type="button" data-filter="expiring">期限まもなく／切れ</button>
       <button type="button" data-filter="done">完了済み</button>
@@ -118,43 +77,128 @@
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyB8_WH7Yx-eaFR1Krek23ucs-YeNPZuRqY",
-    authDomain: "foodmemo-a0230.firebaseapp.com",
-    projectId: "foodmemo-a0230",
-    storageBucket: "foodmemo-a0230.firebasestorage.app",
-    messagingSenderId: "768180711272",
-    appId: "1:768180711272:web:3c45a1f7a2894d7c6cf0dd"
+     apiKey: "AIzaSyB8_WH7Yx-eaFR1Krek23ucs-YeNPZuRqY",
+     authDomain: "foodmemo-a0230.firebaseapp.com",
+     projectId: "foodmemo-a0230",
+     appId: "1:768180711272:web:3c45a1f7a2894d7c6cf0dd"
     };
 
-    const statusEl = document.getElementById("status");
-    const roomLabelEl = document.getElementById("roomLabel");
-    const copyUrlBtn = document.getElementById("copyUrlBtn");
-    const copyMsgEl = document.getElementById("copyMsg");
-    const errEl = document.getElementById("err");
-    const listEl = document.getElementById("list");
-    const formEl = document.getElementById("addForm");
-    const nameEl = document.getElementById("nameInput");
-    const expEl = document.getElementById("expInput");
-    const voiceBtn = document.getElementById("voiceBtn");
-    const voiceHintEl = document.getElementById("voiceHint");
-
-    const params = new URLSearchParams(location.search);
-    const roomId = (params.get("room") || "home-8f9k2m4x").trim();
-    roomLabelEl.textContent = roomId;
+    const $ = (id) => document.getElementById(id);
+    const roomId = (new URLSearchParams(location.search).get("room") || "home-8f9k2m4x").trim();
+    $("roomLabel").textContent = roomId;
 
     let currentFilter = "all";
     let latestDocs = [];
-
-    const showErr = (label, e) => {
-      errEl.textContent = `${label}: ${e?.code || ""} ${e?.message || e || ""}`.trim();
-    };
+    const showErr = (label, e) => { $("err").textContent = `${label}: ${e?.code || ""} ${e?.message || e || ""}`.trim(); };
 
     const expiryInfo = (expiry) => {
       if (!expiry) return null;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
       const target = new Date(expiry + "T00:00:00");
-      if (Number.isNaN(target.getTime())) return { text: expiry, cls: "" };
-      const diffDays = Math.round((target - today) / 86400000);
-      if (diffDays < 0) return { text: `期限切れ (${expiry})`, cls: "danger", urgent: true };
-      if (diffDays <= 2) return { text
+      if (Number.isNaN(target.getTime())) return { text: expiry, cls: "", urgent: false };
+      const diff = Math.round((target - today) / 86400000);
+      if (diff < 0) return { text: `期限切れ (${expiry})`, cls: "danger", urgent: true };
+      if (diff <= 2) return { text: diff === 0 ? `今日まで (${expiry})` : `あと${diff}日 (${expiry})`, cls: "warn", urgent: true };
+      return { text: `期限 ${expiry}`, cls: "", urgent: false };
+    };
+
+    const render = () => {
+      const list = $("list");
+      list.innerHTML = "";
+      const rows = latestDocs.filter((d) => {
+        const exp = expiryInfo(d.expiry);
+        if (currentFilter === "active") return !d.done;
+        if (currentFilter === "done") return !!d.done;
+        if (currentFilter === "expiring") return !d.done && !!exp?.urgent;
+        return true;
+      });
+      if (!rows.length) { list.innerHTML = `<li class="item">表示する食材はありません。</li>`; return; }
+
+      rows.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "item" + (item.done ? " done" : "");
+        const left = document.createElement("div"); left.className = "left";
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!item.done;
+        cb.addEventListener("change", async () => {
+          try { await updateDoc(doc(db, "rooms", roomId, "items", item.id), { done: cb.checked }); }
+          catch (e) { showErr("更新エラー", e); }
+        });
+        const box = document.createElement("div");
+        const name = document.createElement("div"); name.className = "name"; name.textContent = item.name;
+        box.appendChild(name);
+        const exp = expiryInfo(item.expiry);
+        if (exp) {
+          const tag = document.createElement("span"); tag.className = "tag " + exp.cls; tag.textContent = exp.text;
+          box.appendChild(tag);
+        }
+        left.append(cb, box);
+
+        const del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "削除";
+        del.addEventListener("click", async () => {
+          try { await deleteDoc(doc(db, "rooms", roomId, "items", item.id)); }
+          catch (e) { showErr("削除エラー", e); }
+        });
+        li.append(left, del); list.appendChild(li);
+      });
+    };
+
+    document.querySelectorAll(".filters button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll(".filters button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    $("copyUrlBtn").addEventListener("click", async () => {
+      const url = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomId)}`;
+      try { await navigator.clipboard.writeText(url); $("copyMsg").textContent = "コピー済み"; }
+      catch { $("copyMsg").textContent = url; }
+      setTimeout(() => { $("copyMsg").textContent = ""; }, 2500);
+    });
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      $("voiceBtn").addEventListener("click", () => {
+        $("nameInput").focus();
+        $("voiceHint").textContent = "音声ボタン非対応です。キーボードのマイクをお使いください。";
+      });
+    } else {
+      const rec = new SpeechRec(); rec.lang = "ja-JP"; rec.interimResults = false;
+      $("voiceBtn").addEventListener("click", () => {
+        try { rec.start(); $("voiceBtn").textContent = "聴取中..."; } catch (e) { showErr("音声起動エラー", e); }
+      });
+      rec.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ""; $("nameInput").value = ($("nameInput").value ? $("nameInput").value + " " : "") + t; };
+      rec.onerror = (ev) => { $("voiceHint").textContent = `音声エラー (${ev.error})。キーボードのマイクもお試しください。`; };
+      rec.onend = () => { $("voiceBtn").textContent = "音声"; };
+    }
+
+    let db;
+    try {
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getFirestore(app);
+      const colRef = collection(db, "rooms", roomId, "items");
+      $("status").textContent = "接続中";
+      onSnapshot(query(colRef, orderBy("createdAt", "desc")), (snap) => {
+        latestDocs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        render();
+      }, (e) => showErr("Read Error", e));
+
+      $("addForm").addEventListener("submit", async (e) => {
+        e.preventDefault(); $("err").textContent = "";
+        const name = $("nameInput").value.trim();
+        if (!name) return;
+        if (roomId.length < 8) { $("err").textContent = "合言葉は8文字以上にしてください"; return; }
+        try {
+          await addDoc(colRef, { name, expiry: $("expInput").value || "", done: false, createdAt: serverTimestamp() });
+          $("nameInput").value = ""; $("expInput").value = "";
+        } catch (err) { showErr("Write Error", err); }
+      });
+    } catch (e) {
+      $("status").textContent = "初期化エラー";
+      showErr("Init Error", e);
+    }
+  </script>
+</body>
+</html>
