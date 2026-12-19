@@ -51,8 +51,12 @@
           <input id="nameInput" type="text" placeholder="食材名（例：牛乳）" required />
           <button id="voiceBtn" type="button">音声</button>
         </div>
-        <div class="row">
-          <input id="expInput" type="date" />
+         <div class="row">
+          <!-- <input id="expInput" type="date" /> -->
+          <label class="date-field">
+            <span class="date-icon" aria-hidden="true">📅</span>
+            <input id="expInput" type="date" />
+          </label>
           <button type="submit" class="primary">追加</button>
         </div>
         <div id="voiceHint" class="hint">iPhoneのSafariで音声ボタンが動かない場合は、入力欄のキーボード音声入力をお使いください。</div>
